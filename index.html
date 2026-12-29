@@ -32,16 +32,18 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <div id="total"></div><div class="row" id="top"></div></header><div id="slips"></div>
 <p style="margin-top:22px;font-size:15px">כל ההגדרות מצוטטות מהמחוון. שאלות האירוע נכתבו לתרגול ואינן מבחינות בגרות אמיתיות. ההתקדמות נשמרת רק בדפדפן הזה.</p></section>
 <style>
-#play{max-width:720px;margin:auto}#play .row{justify-content:space-between;margin-bottom:12px}
-#q h2{font-size:25px;margin:6px 0 10px}#q .tag{font-size:14px;color:var(--dim)}
-#q .ask{font-size:18px;margin-bottom:14px}
-.opt{display:block;width:100%;text-align:start;font-weight:600;font-size:17px;line-height:1.45;margin-top:10px;padding:12px 14px;border:2px solid var(--line);color:var(--ink)}
+main:has(#play:not([hidden])){max-width:1500px;padding-block:16px 24px}#pos{font-size:18px}
+#q{display:flex;flex-direction:column;font-size:clamp(18px,.9vw + 14px,27px);padding:clamp(18px,2.4vw,40px)}#q.wait{min-height:calc(100dvh - 105px)}
+#opts{display:grid;gap:clamp(10px,1.2vw,18px);flex:1}@media(min-width:850px){#opts{grid-template-columns:1fr 1fr}}#play .row{justify-content:space-between;margin-bottom:12px}
+#q h2{font-size:clamp(27px,1.6vw + 20px,46px);margin:6px 0 10px}#q .tag{font-size:clamp(14px,.4vw + 12px,18px);color:var(--dim)}
+#q .ask{margin-bottom:clamp(14px,1.6vw,24px)}
+.opt{display:block;width:100%;text-align:start;font-weight:600;font-size:clamp(19px,1.1vw + 14px,31px);line-height:1.4;padding:clamp(14px,1.5vw,26px);border:2px solid var(--line);color:var(--ink)}
 .opt:disabled{opacity:1}.opt.ok{border-color:var(--good);background:var(--goodbg)}.opt.no{border-color:var(--hot);background:var(--badbg)}
-.opt small{display:block;font-size:14px;color:var(--dim);margin-top:4px}
-#fb{margin-top:16px;border-top:2px solid var(--line);padding-top:14px}#fb strong{font-size:19px}
+.opt small{display:block;font-size:clamp(15px,.5vw + 12px,20px);color:var(--dim);margin-top:4px}
+#fb{margin-top:16px;border-top:2px solid var(--line);padding-top:14px}#fb strong{font-size:1.1em}
 #fb ul{margin:8px 0 0;padding-inline-start:20px}#fb li{margin-bottom:7px}#fb li.me{font-weight:700}
-#next{width:100%;margin-top:14px;background:light-dark(#1c46c9,#dfe6ff);color:light-dark(#fff,#10286f);border-color:transparent}
-textarea{width:100%;min-height:150px;font:17px/1.5 Assistant,Arial,sans-serif;padding:12px;border:2px solid var(--line);border-radius:8px;background:transparent;color:inherit;margin-top:10px}
+#next{width:100%;margin-top:18px;min-height:60px;font-size:clamp(18px,.6vw + 14px,24px);background:light-dark(#1c46c9,#dfe6ff);color:light-dark(#fff,#10286f);border-color:transparent}
+textarea{width:100%;min-height:180px;font:clamp(18px,.9vw + 14px,27px)/1.5 Assistant,Arial,sans-serif;padding:12px;border:2px solid var(--line);border-radius:8px;background:transparent;color:inherit;margin-top:10px}
 label.c{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}label.c input{width:24px;height:24px;flex:none;margin-top:2px}
 </style>
 <section id="play" hidden><div class="row"><button id="quit">לכל המבחנים</button><span id="pos"></span></div><div class="paper" id="q"></div></section>
@@ -107,21 +109,22 @@ function quiz(){
   const pickd=Q.a[Q.i],ans=pickd!=null,right=o=>sc?o===c:o[0]===c;
   $('pos').textContent=`${Q.name} · ${Q.i+1}/${Q.qs.length}`;
   $('q').innerHTML=(sc?`<h2>שאלת אירוע</h2><p class="ask">${esc(sc[1])}</p>`:`${tags(c)}<h2>${esc(D[c].t)}</h2><p class="ask">הציגו את המושג. איזה מהרכיבים הבאים שייך להגדרה שלו?</p>`)
-   +q.o.map((o,n)=>`<button class="opt ${ans?(right(o)?'ok':n===pickd?'no':''):''}" id="o${n}" ${ans?'disabled':''}>${esc(sc?D[o].t:D[o[0]].c[o[1]])}${ans&&!sc&&!right(o)?`<small>שייך ל: ${esc(D[o[0]].t)}</small>`:''}</button>`).join('')
+   +'<div id="opts">'+q.o.map((o,n)=>`<button class="opt ${ans?(right(o)?'ok':n===pickd?'no':''):''}" id="o${n}" ${ans?'disabled':''}>${esc(sc?D[o].t:D[o[0]].c[o[1]])}${ans&&!sc&&!right(o)?`<small>שייך ל: ${esc(D[o[0]].t)}</small>`:''}</button>`).join('')+'</div>'
    +(ans?`<div id="fb" role="status"><strong>${right(q.o[pickd])?'נכון!':'לא נכון. התשובה: '+esc(sc?D[c].t:D[c].c[i])}</strong>${sc?`<p>${esc(sc[4])}</p>`:''}<p style="margin-top:10px">ההגדרה המלאה של "${esc(D[c].t)}" במחוון:</p><ul>${D[c].c.map((x,n)=>`<li class="${n===i?'me':''}">${esc(x)}</li>`).join('')}</ul><button id="next">${Q.i+1<Q.qs.length?'לשאלה הבאה':'לתוצאה'}</button></div>`:'');
+  $('q').classList.toggle('wait',!ans);
   if(!ans)q.o.forEach((o,n)=>$('o'+n).onclick=()=>{Q.a[Q.i]=n;if(right(o)){S.ok[q.key]=1;delete S.no[q.key]}else{S.no[q.key]=1;delete S.ok[q.key]}save();quiz();$('fb').scrollIntoView({block:'nearest'})});
   else $('next').onclick=()=>{Q.i++;save();quiz();scrollTo(0,0)};
 }
 function done(){
   const Q=S.cur,good=Q.qs.map((q,n)=>{const o=q.o[Q.a[n]];return q.key[0]==='s'?o===SC[+q.key.slice(1)][2]:o[0]===+q.key.split(':')[0]}),g=good.filter(Boolean).length;
   const bad=Q.qs.filter((q,n)=>!good[n]).map(q=>q.key),names=[...new Set(bad.map(k=>D[k[0]==='s'?SC[+k.slice(1)][2]:+k.split(':')[0]].t))];
-  $('pos').textContent=Q.name;
-  $('q').innerHTML=`<h2 style="font-size:40px">${g} מתוך ${Q.qs.length}</h2>${bad.length?`<p>כדאי לחזור על:</p><ul>${names.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="opt" id="again">לתרגל שוב את הטעויות</button>`:'<p>ענית נכון על הכול.</p>'}<button id="next">לכל המבחנים</button>`;
+  $('q').classList.remove('wait');$('pos').textContent=Q.name;
+  $('q').innerHTML=`<h2 style="font-size:40px">${g} מתוך ${Q.qs.length}</h2>${bad.length?`<p>כדאי לחזור על:</p><ul>${names.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="opt" id="again" style="margin-top:12px">לתרגל שוב את הטעויות</button>`:'<p>ענית נכון על הכול.</p>'}<button id="next">לכל המבחנים</button>`;
   if(bad.length)$('again').onclick=()=>{start('חזרה על טעויות',shuf(bad));scrollTo(0,0)};
   $('next').onclick=()=>{S.cur=null;save();draw();scrollTo(0,0)};
 }
 function heart(){
-  const R=S.cur;$('pos').textContent=R.i<R.cs.length?`${R.name} · ${R.i+1}/${R.cs.length}`:R.name;
+  const R=S.cur;$('q').classList.remove('wait');$('pos').textContent=R.i<R.cs.length?`${R.name} · ${R.i+1}/${R.cs.length}`:R.name;
   if(R.i>=R.cs.length){
     $('q').innerHTML=`<h2 style="font-size:40px">${R.sum[0]} מתוך ${R.sum[1]} רכיבים</h2><p>כך סימנת בעצמך. כדאי לחזור על המבחן מחר.</p><button id="next">לכל המבחנים</button>`;
     $('next').onclick=()=>{S.cur=null;save();draw();scrollTo(0,0)};return;
